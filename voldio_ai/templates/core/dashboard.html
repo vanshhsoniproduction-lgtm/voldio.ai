@@ -1,0 +1,223 @@
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard - Voldio AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ["Inter", "sans-serif"],
+                    display: ["Space Grotesk", "sans-serif"],
+                },
+                colors: {
+                    page: "#030014",
+                    surface: "#0f0c29",
+                    surface_hover: "#1a1642",
+                    primary: "#7c3aed",
+                    accent: "#00f0ff",
+                    txt: { main: "#f8fafc", muted: "#94a3b8", dim: "#475569" }
+                }
+            },
+        },
+    }
+</script>
+<style>
+    body { background-color: #030014; color: #f8fafc; }
+    .glass-nav { background: rgba(3, 0, 20, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .card-glass { background: rgba(15, 12, 41, 0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.05); }
+    
+    #waveform::part(wave) { border-color: #475569; }
+    #waveform::part(progress) { background-color: #7c3aed; }
+</style>
+</head>
+<body class="antialiased font-sans">
+
+<div class="fixed inset-0 z-[-1]" style="background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 50px 50px;"></div>
+
+<header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg shadow-[0_0_15px_rgba(124,58,237,0.5)]">V</div>
+            <span class="font-display font-bold text-xl text-white">Voldio AI</span>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="flex items-center gap-4">
+            <span class="hidden sm:block text-sm text-txt-muted">Hi, {{ user.first_name|default:user.username }}</span>
+            <form method="POST" action="{% url 'account_logout' %}">{% csrf_token %}<button class="text-xs font-bold uppercase tracking-wider text-txt-dim hover:text-white">Log Out</button></form>
+        </div>
+        {% endif %}
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-10">
+    <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-8">Your Recordings</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for audio in audio_files %}
+        <div class="card-glass rounded-2xl p-6 group transition-all hover:bg-surface_hover hover:border-primary/30 hover:translate-y-[-2px] hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex flex-col h-full">
+            <div class="flex items-start justify-between mb-4">
+                <div class="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">mic</span>
+                </div>
+                <span class="text-xs text-txt-dim font-mono">{{ audio.uploaded_at|date:"M d, Y" }}</span>
+            </div>
+            
+            <h3 class="font-display text-xl font-bold text-white mb-2 truncate" title="{{ audio.title }}">{{ audio.title }}</h3>
+            
+            <div class="flex-1"></div> <div class="flex items-center gap-3 mt-6 pt-4 border-t border-white/5">
+                <button type="button" class="open-player-button w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors"
+                        data-audio-url="{{ audio.audio_file.url }}" data-audio-title="{{ audio.title }}">
+                    <span class="material-symbols-outlined">play_arrow</span>
+                </button>
+                <a href="{% url 'summary_view' audio.id %}" class="flex-1 h-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-primary hover:text-white text-sm font-medium text-txt-muted transition-all">
+                    View Analysis
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-20 flex flex-col items-center justify-center text-center">
+            <div class="w-20 h-20 rounded-full bg-surface border border-white/5 flex items-center justify-center mb-6">
+                <span class="material-symbols-outlined text-4xl text-txt-dim">graphic_eq</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">It's quiet here</h3>
+            <p class="text-txt-muted">Upload or record a meeting to generate insights.</p>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+<div class="fixed bottom-8 right-8 z-50 flex flex-col gap-4 items-end">
+    <button id="record-fab" class="group flex items-center gap-3 px-6 h-14 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all transform hover:scale-105">
+        <span class="material-symbols-outlined">mic</span>
+        <span class="font-bold whitespace-nowrap hidden group-hover:inline-block">Record</span>
+    </button>
+    
+    <button id="upload-fab" class="group flex items-center gap-3 px-6 h-14 rounded-full bg-primary hover:bg-violet-600 text-white shadow-[0_0_20px_rgba(124,58,237,0.4)] transition-all transform hover:scale-105">
+        <span class="material-symbols-outlined">upload_file</span>
+        <span class="font-bold whitespace-nowrap hidden group-hover:inline-block">Upload File</span>
+    </button>
+</div>
+
+<div id="modal-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[90] hidden"></div>
+
+<div id="loading-overlay" class="fixed inset-0 z-[110] hidden flex flex-col items-center justify-center bg-black/90">
+    <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+    <p class="text-white mt-4 font-display animate-pulse">Processing Intelligence...</p>
+</div>
+
+<div id="upload-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] hidden w-full max-w-md p-8 card-glass rounded-2xl shadow-2xl">
+    <form id="upload-form" method="POST" action="{% url 'upload_audio' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h2 class="text-2xl font-bold text-white mb-6">Upload Audio</h2>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-txt-muted uppercase mb-1">Title</label>
+                <input type="text" name="title" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none" required>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-txt-muted uppercase mb-1">File</label>
+                <input type="file" name="audio_file" accept="audio/*" class="w-full text-sm text-txt-muted file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-primary/20 file:text-primary hover:file:bg-primary/30" required>
+            </div>
+        </div>
+        <div class="mt-8 flex justify-end gap-3">
+            <button type="button" id="cancel-button" class="px-4 py-2 text-sm font-bold text-txt-muted hover:text-white transition-colors">Cancel</button>
+            <button type="submit" class="px-6 py-2 rounded-lg bg-primary text-white text-sm font-bold hover:bg-violet-600 shadow-[0_0_15px_rgba(124,58,237,0.3)]">Upload</button>
+        </div>
+    </form>
+</div>
+
+<div id="audio-player-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] hidden w-full max-w-xl p-6 card-glass rounded-2xl shadow-2xl">
+    <div class="flex justify-between items-center mb-6">
+        <h2 id="player-title" class="text-xl font-bold text-white truncate">Playing</h2>
+        <button id="player-close-button" class="text-txt-dim hover:text-white"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div id="waveform" class="w-full h-24 mb-4"></div>
+    <div class="flex items-center justify-between">
+        <button id="player-play-pause" class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white hover:scale-105 transition-transform">
+            <span id="player-play-icon" class="material-symbols-outlined">play_arrow</span>
+            <span id="player-pause-icon" class="material-symbols-outlined hidden">pause</span>
+        </button>
+        <div class="text-sm font-mono text-txt-muted"><span id="player-current-time">0:00</span> / <span id="player-total-time">0:00</span></div>
+    </div>
+</div>
+
+<script>
+    // Include the original JS logic here, just ensure IDs match
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const fab = document.getElementById('upload-fab');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const uploadModal = document.getElementById('upload-modal');
+        const cancelButton = document.getElementById('cancel-button');
+        const uploadForm = document.getElementById('upload-form');
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        if (fab) fab.addEventListener('click', () => { modalBackdrop.style.display = 'block'; uploadModal.style.display = 'block'; });
+        const closeModal = () => { modalBackdrop.style.display = 'none'; uploadModal.style.display = 'none'; document.getElementById('audio-player-modal').style.display = 'none'; };
+        cancelButton.addEventListener('click', closeModal);
+        modalBackdrop.addEventListener('click', closeModal);
+        uploadForm.addEventListener('submit', () => { if(document.querySelector('input[type=file]').files.length) { closeModal(); loadingOverlay.style.display = 'flex'; } });
+
+        // Player Logic
+        const playerModal = document.getElementById('audio-player-modal');
+        const waveSurfer = WaveSurfer.create({ container: '#waveform', waveColor: '#475569', progressColor: '#7c3aed', height: 96, barWidth: 2, barRadius: 2, cursorColor: '#0f0c29' });
+        
+        waveSurfer.on('ready', (d) => { document.getElementById('player-total-time').textContent = formatTime(d); document.getElementById('player-play-icon').style.display='none'; document.getElementById('player-pause-icon').style.display='block'; waveSurfer.play(); });
+        waveSurfer.on('timeupdate', (t) => document.getElementById('player-current-time').textContent = formatTime(t));
+        waveSurfer.on('finish', () => { document.getElementById('player-play-icon').style.display='block'; document.getElementById('player-pause-icon').style.display='none'; waveSurfer.seekTo(0); });
+        
+        document.getElementById('player-play-pause').addEventListener('click', () => { waveSurfer.playPause(); const p = waveSurfer.isPlaying(); document.getElementById('player-play-icon').style.display=p?'none':'block'; document.getElementById('player-pause-icon').style.display=p?'block':'none'; });
+        document.getElementById('player-close-button').addEventListener('click', () => { waveSurfer.stop(); closeModal(); });
+
+        document.querySelectorAll('.open-player-button').forEach(btn => btn.addEventListener('click', (e) => {
+            document.getElementById('player-title').textContent = e.currentTarget.dataset.audioTitle;
+            waveSurfer.load(e.currentTarget.dataset.audioUrl);
+            modalBackdrop.style.display = 'block';
+            playerModal.style.display = 'block';
+        }));
+
+        // Recording Logic (Simplified from original)
+        const recordFab = document.getElementById('record-fab');
+        let mediaRecorder, chunks = [];
+        recordFab.addEventListener('click', async () => {
+            if (recordFab.classList.contains('recording')) {
+                mediaRecorder.stop();
+                recordFab.classList.remove('recording', 'bg-red-700', 'animate-pulse');
+                recordFab.classList.add('bg-red-500');
+            } else {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const file = new File([blob], "recording.webm", { type: 'audio/webm' });
+                    const dt = new DataTransfer(); dt.items.add(file);
+                    document.querySelector('input[type=file]').files = dt.files;
+                    document.querySelector('input[name=title]').value = "New Recording " + new Date().toLocaleTimeString();
+                    uploadForm.requestSubmit();
+                };
+                chunks = [];
+                mediaRecorder.start();
+                recordFab.classList.add('recording', 'bg-red-700', 'animate-pulse');
+                recordFab.classList.remove('bg-red-500');
+            }
+        });
+    });
+</script>
+</body>
+</html>

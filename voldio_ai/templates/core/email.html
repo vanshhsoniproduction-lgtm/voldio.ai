@@ -1,0 +1,52 @@
+{% extends 'core/analysis_base.html' %}
+
+{% block content %}
+<div class="glass-panel rounded-2xl p-6 min-h-[600px]">
+    <div class="flex items-center gap-3 mb-8 pb-4 border-b border-white/5">
+        <div class="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-2xl">mark_email_unread</span>
+        </div>
+        <h2 class="text-2xl font-display font-bold text-white">Email Draft</h2>
+    </div>
+
+    {% if not has_google_token %}
+    <div class="mb-6 p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-yellow-200 flex items-center justify-between gap-4">
+        <span class="text-sm font-medium">Connect Google to send drafts directly via Gmail.</span>
+        <a href="/accounts/google/login/?process=login" class="px-4 py-2 rounded-lg bg-yellow-500 text-black font-bold text-sm hover:opacity-90">Connect</a>
+    </div>
+    {% endif %}
+
+    <form action="{% url 'save_email_draft' audio.id %}" method="post" class="space-y-6">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-txt-muted uppercase">To Name</label>
+                <input type="text" name="to_name" value="{{ email_draft.to_name|default:'' }}" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all">
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-txt-muted uppercase">To Email</label>
+                <input type="email" name="to_email" value="{{ email_draft.to_email|default:'' }}" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all">
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <label class="text-xs font-bold text-txt-muted uppercase">Subject</label>
+            <input type="text" name="subject" value="{{ email_draft.subject|default:'' }}" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all">
+        </div>
+
+        <div class="space-y-2">
+            <label class="text-xs font-bold text-txt-muted uppercase">Body</label>
+            <textarea name="body" rows="12" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all leading-relaxed">{{ email_draft.body|default:'' }}</textarea>
+        </div>
+        
+        <div class="flex items-center gap-4 pt-4 border-t border-white/5">
+            <button type="submit" class="px-6 py-3 rounded-lg bg-white/10 text-white font-bold hover:bg-white/20 transition-colors">
+                Save Draft
+            </button>
+            <button type="submit" formaction="{% url 'send_email_draft' audio.id %}" class="px-6 py-3 rounded-lg bg-primary text-white font-bold hover:bg-violet-600 shadow-[0_0_20px_rgba(124,58,237,0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed" {% if not has_google_token %}disabled{% endif %}>
+                Send via Gmail
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

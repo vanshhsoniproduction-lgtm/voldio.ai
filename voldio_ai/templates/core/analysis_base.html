@@ -1,0 +1,248 @@
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>{{ audio.title }} - Voldio AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ["Inter", "sans-serif"],
+                    display: ["Space Grotesk", "sans-serif"],
+                },
+                colors: {
+                    page: "#030014",
+                    surface: "#0f0c29",
+                    surface_hover: "#1a1642",
+                    primary: "#7c3aed",
+                    primary_glow: "#a78bfa",
+                    accent: "#00f0ff",
+                    txt: {
+                        main: "#f8fafc",
+                        muted: "#94a3b8",
+                        dim: "#475569"
+                    }
+                },
+                backgroundImage: {
+                    'card-gradient': 'linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%)',
+                }
+            },
+        },
+    }
+</script>
+<style>
+    body {
+        background-color: #030014;
+        color: #f8fafc;
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #030014; }
+    ::-webkit-scrollbar-thumb { background: #1e1b4b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4c1d95; }
+    
+    .glass-nav {
+        background: rgba(3, 0, 20, 0.8);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .glass-panel {
+        background: rgba(15, 12, 41, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    /* Audio Player Styles */
+    #waveform::part(wave) { border-color: #4c1d95; }
+    #waveform::part(progress) { background-color: rgba(124, 58, 237, 0.5); }
+    
+    /* Checkbox Styles */
+    .task-checkbox:checked {
+        background-color: #7c3aed;
+        border-color: #7c3aed;
+    }
+    .task-checkbox:checked + label {
+        text-decoration: line-through;
+        color: #94a3b8;
+    }
+</style>
+</head>
+<body class="antialiased font-sans bg-page text-txt-main selection:bg-primary selection:text-white">
+
+<div class="fixed inset-0 z-[-1]" style="background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 50px 50px; mask-image: linear-gradient(to bottom, black 40%, transparent 100%);"></div>
+
+<div class="relative flex min-h-screen flex-col">
+    
+    <header class="sticky top-0 z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-2 group">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg shadow-[0_0_15px_rgba(124,58,237,0.5)] group-hover:scale-110 transition-transform">
+                        V
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-wide text-white group-hover:text-primary_glow transition-colors">Voldio AI</span>
+                </a>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <a class="text-txt-muted hover:text-white text-sm font-medium transition-colors" href="{% url 'dashboard' %}">Dashboard</a>
+                
+                {% if user.is_authenticated %}
+                    <div class="flex items-center gap-4 pl-6 border-l border-white/10">
+                        <span class="hidden sm:block text-sm text-txt-muted">
+                            {{ user.first_name|default:user.username }}
+                        </span>
+                        <form method="POST" action="{% url 'account_logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs font-bold uppercase tracking-wider text-txt-dim hover:text-red-400 transition-colors">
+                                Log Out
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-6 py-8">
+        
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10 border-b border-white/5 pb-8">
+            <div class="flex flex-col gap-1">
+                <h1 class="font-display text-3xl md:text-4xl font-bold text-white">{{ audio.title }}</h1>
+                <p class="text-txt-muted flex items-center gap-2 text-sm">
+                    <span class="material-symbols-outlined text-base">calendar_today</span>
+                    Uploaded on {{ audio.uploaded_at|date:"M d, Y" }}
+                </p>
+            </div>
+            <a href="{% url 'download_report' audio.id %}" class="flex items-center gap-2 bg-surface hover:bg-surface_hover border border-white/10 text-white px-5 py-2.5 rounded-lg transition-all hover:border-primary/50 group">
+                <span class="material-symbols-outlined text-primary group-hover:text-accent transition-colors">download</span>
+                <span class="font-medium text-sm">Download Report</span>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+            
+            <div class="md:col-span-4 lg:col-span-3 space-y-6">
+                <div class="sticky top-28 space-y-6">
+                    
+                    <div class="glass-panel rounded-2xl p-5 shadow-lg relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 pointer-events-none"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-primary">Audio</span>
+                                <a href="{{ audio.audio_file.url }}" download class="text-txt-dim hover:text-white transition-colors" title="Download MP3">
+                                    <span class="material-symbols-outlined text-lg">download</span>
+                                </a>
+                            </div>
+                            
+                            <div class="flex items-center justify-center mb-6">
+                                <button id="player-play-pause" type="button" class="flex items-center justify-center rounded-full w-16 h-16 bg-primary text-white shadow-[0_0_20px_rgba(124,58,237,0.4)] hover:scale-105 transition-all hover:bg-violet-500">
+                                    <span id="player-play-icon" class="material-symbols-outlined text-3xl ml-1">play_arrow</span>
+                                    <span id="player-pause-icon" class="material-symbols-outlined text-3xl hidden">pause</span>
+                                </button>
+                            </div>
+
+                            <div id="waveform" class="w-full h-12 mb-2 opacity-80"></div>
+                            
+                            <div class="flex justify-between text-xs font-mono text-txt-muted">
+                                <span id="player-current-time">0:00</span>
+                                <span id="player-total-time">0:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <nav class="glass-panel rounded-2xl p-3 flex flex-col gap-1">
+                        {% with 'text-txt-muted hover:bg-white/5 hover:text-white' as inactive_class %}
+                        {% with 'bg-primary/10 text-white border-l-2 border-primary' as active_class %}
+                        
+                        <a href="{% url 'summary_view' audio.id %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all {% if active_page == 'summary' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}">
+                            <span class="material-symbols-outlined {% if active_page == 'summary' %}text-primary{% else %}text-txt-dim{% endif %}">notes</span>
+                            Notes
+                        </a>
+
+                        <a href="{% url 'transcription_view' audio.id %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all {% if active_page == 'transcription' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}">
+                            <span class="material-symbols-outlined {% if active_page == 'transcription' %}text-primary{% else %}text-txt-dim{% endif %}">transcribe</span>
+                            Transcription
+                        </a>
+                        
+                        <a href="{% url 'todo_view' audio.id %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all {% if active_page == 'todos' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}">
+                            <span class="material-symbols-outlined {% if active_page == 'todos' %}text-primary{% else %}text-txt-dim{% endif %}">task_alt</span>
+                            To-Do List
+                        </a>
+
+                        <a href="{% url 'deadlines_view' audio.id %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all {% if active_page == 'deadlines' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}">
+                            <span class="material-symbols-outlined {% if active_page == 'deadlines' %}text-primary{% else %}text-txt-dim{% endif %}">event_upcoming</span>
+                            Deadlines
+                        </a>
+
+                        <a href="{% url 'email_view' audio.id %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all {% if active_page == 'email' %}{{ active_class }}{% else %}{{ inactive_class }}{% endif %}">
+                            <span class="material-symbols-outlined {% if active_page == 'email' %}text-primary{% else %}text-txt-dim{% endif %}">mark_email_unread</span>
+                            Emails
+                        </a>
+                        
+                        {% endwith %}
+                        {% endwith %}
+                    </nav>
+                </div>
+            </div>
+
+            <div class="md:col-span-8 lg:col-span-9">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const playPauseButton = document.getElementById('player-play-pause');
+        const playIcon = document.getElementById('player-play-icon');
+        const pauseIcon = document.getElementById('player-pause-icon');
+        const currentTimeSpan = document.getElementById('player-current-time');
+        const totalTimeSpan = document.getElementById('player-total-time');
+        const audioUrl = "{{ audio.audio_file.url|escapejs }}";
+
+        if (audioUrl && WaveSurfer) {
+            try {
+                const waveSurfer = WaveSurfer.create({
+                    container: '#waveform',
+                    waveColor: '#475569',
+                    progressColor: '#7c3aed',
+                    height: 48,
+                    barWidth: 2,
+                    barRadius: 2,
+                    barGap: 3,
+                    cursorWidth: 0,
+                    responsive: true,
+                    url: audioUrl,
+                });
+
+                waveSurfer.on('ready', (duration) => totalTimeSpan.textContent = formatTime(duration));
+                waveSurfer.on('timeupdate', (currentTime) => currentTimeSpan.textContent = formatTime(currentTime));
+                waveSurfer.on('play', () => { playIcon.style.display = 'none'; pauseIcon.style.display = 'block'; });
+                waveSurfer.on('pause', () => { playIcon.style.display = 'block'; pauseIcon.style.display = 'none'; });
+                waveSurfer.on('finish', () => { playIcon.style.display = 'block'; pauseIcon.style.display = 'none'; waveSurfer.seekTo(0); });
+                
+                playPauseButton.addEventListener('click', () => waveSurfer.playPause());
+            } catch (e) { console.error("WaveSurfer Error: ", e); }
+        }
+    });
+</script>
+
+{% block javascript %}{% endblock %}
+</body>
+</html>

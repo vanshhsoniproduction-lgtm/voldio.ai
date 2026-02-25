@@ -1,0 +1,21 @@
+# Environment variables
+.env
+
+# Django database
+db.sqlite3
+*.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Static files (Render collect karega)
+/static/
+
+# Uploaded media (Sensitive)
+/uploads/
+
+# IDE/OS files
+.vscode/
+.idea/
+*.DS_Store

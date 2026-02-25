@@ -1,0 +1,359 @@
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Voldio AI | Your Digital Second Brain</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        display: ["Space Grotesk", "sans-serif"],
+                    },
+                    colors: {
+                        // The "Voldio" Palette
+                        page: "#030014",       // Deepest Void
+                        surface: "#0f0c29",    // Card Background
+                        surface_hover: "#1a1642",
+                        primary: "#7c3aed",    // Electric Violet
+                        primary_glow: "#a78bfa",
+                        accent: "#00f0ff",     // Cyan accent for tech feel
+                        txt: {
+                            main: "#f8fafc",
+                            muted: "#94a3b8",
+                            dim: "#475569"
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-glow': 'radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.15) 0%, rgba(3, 0, 20, 0) 70%)',
+                        'card-gradient': 'linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%)',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030014;
+            color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030014;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e1b4b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4c1d95;
+        }
+        
+        .glass-nav {
+            background: rgba(3, 0, 20, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+        
+        /* Animation for the audio visualizer */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+    </style>
+</head>
+<body class="antialiased selection:bg-primary selection:text-white">
+
+    <div class="fixed inset-0 z-[-1]" style="background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 50px 50px; mask-image: linear-gradient(to bottom, black 40%, transparent 100%);"></div>
+
+    <header class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg shadow-[0_0_15px_rgba(124,58,237,0.5)]">
+                    V
+                </div>
+                <span class="font-display font-bold text-xl tracking-wide text-white">Voldio AI</span>
+            </div>
+
+            <nav class="hidden md:flex gap-8 text-sm font-medium text-txt-muted">
+                <a href="#how-it-works" class="hover:text-primary transition-colors">How it Works</a>
+                <a href="#features" class="hover:text-primary transition-colors">Features</a>
+                <a href="#integrations" class="hover:text-primary transition-colors">Integrations</a>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                {% if user.is_authenticated %}
+                    <span class="hidden sm:block text-sm text-txt-muted">Hi, {{ user.first_name|default:user.username }}</span>
+                    <a href="{% url 'dashboard' %}" class="group relative inline-flex h-9 items-center justify-center overflow-hidden rounded-md bg-primary px-6 font-medium text-white transition-all duration-300 hover:bg-violet-500 hover:shadow-[0_0_20px_rgba(124,58,237,0.4)]">
+                        <span class="mr-2">Dashboard</span>
+                        <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+                    </a>
+                    {% else %}
+                    <a href="{% provider_login_url 'google' %}" class="text-sm font-medium text-white hover:text-accent transition-colors mr-2 hidden sm:block">Log In</a>
+                    <a href="{% provider_login_url 'google' %}" class="group relative inline-flex h-9 items-center justify-center overflow-hidden rounded-md bg-white px-6 font-medium text-black transition-all duration-300 hover:bg-gray-200">
+                        <span>Get Started</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="relative pt-32 pb-20">
+        
+        <section class="relative max-w-7xl mx-auto px-6 flex flex-col items-center text-center gap-8 mb-32">
+            <div class="absolute top-[-100px] left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary-glow text-xs font-medium uppercase tracking-wider mb-2">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                Powered by Gemini 2.5 & ElevenLabs
+            </div>
+
+            <h1 class="font-display text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-gray-500 drop-shadow-sm max-w-4xl">
+                Turn Chaotic Voice Notes into <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent text-glow">Structured Action.</span>
+            </h1>
+
+            <p class="text-lg md:text-xl text-txt-muted max-w-2xl leading-relaxed">
+                Your <strong>Digital Second Brain</strong>. We transcribe your messy meetings and creative rants, analyze them, and sync tasks directly to your Google Calendar and Keep.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 mt-4 w-full justify-center">
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-semibold text-white shadow-[0_0_20px_rgba(124,58,237,0.3)] transition-all hover:bg-violet-500 hover:scale-105 hover:shadow-[0_0_30px_rgba(124,58,237,0.5)]">
+                    <span class="material-symbols-outlined">mic</span>
+                    Go to Dashboard
+                </a>
+                {% else %}
+                <a href="{% provider_login_url 'google' %}" class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-semibold text-white shadow-[0_0_20px_rgba(124,58,237,0.3)] transition-all hover:bg-violet-500 hover:scale-105 hover:shadow-[0_0_30px_rgba(124,58,237,0.5)]">
+                    <span class="material-symbols-outlined">google</span>
+                    Sign Up with Google
+                </a>
+                {% endif %}
+                <a href="#how-it-works" class="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-8 text-base font-medium text-white transition-all hover:bg-white/10">
+                    See how it works
+                </a>
+            </div>
+
+            <div class="relative w-full max-w-5xl mt-16 aspect-[16/9] rounded-xl border border-white/10 bg-[#0a0a0a] shadow-2xl overflow-hidden float-anim">
+                <div class="h-10 border-b border-white/10 flex items-center px-4 gap-2 bg-white/5">
+                    <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+                </div>
+                <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8 h-full">
+                    <div class="flex flex-col gap-4 justify-center">
+                        <div class="flex items-center gap-2 text-primary font-mono text-sm">
+                            <span class="material-symbols-outlined animate-pulse">graphic_eq</span>
+                            Processing Audio...
+                        </div>
+                        <div class="flex gap-1 items-end h-24 w-full">
+                            <div class="w-2 bg-primary/40 h-[40%] rounded-full animate-pulse"></div>
+                            <div class="w-2 bg-primary/60 h-[70%] rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 bg-primary h-[100%] rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                            <div class="w-2 bg-primary/60 h-[60%] rounded-full animate-pulse" style="animation-delay: 0.3s"></div>
+                            <div class="w-2 bg-primary/40 h-[30%] rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                            <div class="w-2 bg-primary/40 h-[50%] rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 bg-primary/80 h-[90%] rounded-full animate-pulse" style="animation-delay: 0.5s"></div>
+                            <div class="w-2 bg-primary/50 h-[40%] rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                             <div class="w-2 bg-primary/40 h-[40%] rounded-full animate-pulse"></div>
+                            <div class="w-2 bg-primary/60 h-[70%] rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 bg-primary h-[100%] rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                            <div class="w-2 bg-primary/60 h-[60%] rounded-full animate-pulse" style="animation-delay: 0.3s"></div>
+                            <div class="w-2 bg-primary/40 h-[30%] rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                        </div>
+                        <div class="p-4 rounded-lg bg-white/5 border border-white/5 text-left">
+                            <p class="text-xs text-txt-muted mb-2">Speaker Identification (ElevenLabs)</p>
+                            <p class="text-sm text-gray-300"><span class="text-accent font-bold">You:</span> "We need to finalize the Q3 marketing budget by Friday and email Sarah."</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-3 justify-center">
+                        <div class="flex items-center gap-2 text-accent font-mono text-sm mb-2">
+                            <span class="material-symbols-outlined">auto_awesome</span>
+                            Gemini Analysis
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-surface border-l-2 border-green-500 w-full">
+                            <span class="material-symbols-outlined text-green-500 text-sm mt-1">check_circle</span>
+                            <div class="text-left">
+                                <p class="text-sm font-bold text-white">Task Detected</p>
+                                <p class="text-xs text-txt-muted">Finalize Q3 Budget</p>
+                            </div>
+                            <span class="ml-auto text-[10px] bg-white/10 px-2 py-1 rounded text-white">Google Keep</span>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-surface border-l-2 border-blue-500 w-full">
+                            <span class="material-symbols-outlined text-blue-500 text-sm mt-1">event</span>
+                            <div class="text-left">
+                                <p class="text-sm font-bold text-white">Event Scheduled</p>
+                                <p class="text-xs text-txt-muted">Friday Deadline</p>
+                            </div>
+                            <span class="ml-auto text-[10px] bg-white/10 px-2 py-1 rounded text-white">Calendar</span>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-surface border-l-2 border-red-500 w-full">
+                            <span class="material-symbols-outlined text-red-500 text-sm mt-1">mail</span>
+                            <div class="text-left">
+                                <p class="text-sm font-bold text-white">Draft Created</p>
+                                <p class="text-xs text-txt-muted">Email to Sarah @ DesignTeam</p>
+                            </div>
+                            <span class="ml-auto text-[10px] bg-white/10 px-2 py-1 rounded text-white">Gmail</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-display font-bold text-white mb-4">From Voice to <span class="text-primary">Action</span></h2>
+                <p class="text-txt-muted max-w-xl mx-auto">Voldio handles the heavy lifting. You just speak.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-[2px] bg-gradient-to-r from-primary/0 via-primary/50 to-primary/0 z-0"></div>
+
+                <div class="relative z-10 flex flex-col items-center text-center group">
+                    <div class="w-24 h-24 rounded-2xl bg-surface border border-white/10 flex items-center justify-center mb-6 shadow-lg shadow-black group-hover:border-primary/50 transition-colors duration-300">
+                        <span class="material-symbols-outlined text-4xl text-primary">cloud_upload</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">1. Upload or Record</h3>
+                    <p class="text-sm text-txt-muted px-4">Upload MP3/WebM files or record directly. Perfect for rambling ideas or structured meetings.</p>
+                </div>
+
+                <div class="relative z-10 flex flex-col items-center text-center group">
+                    <div class="w-24 h-24 rounded-2xl bg-surface border border-white/10 flex items-center justify-center mb-6 shadow-lg shadow-black group-hover:border-primary/50 transition-colors duration-300">
+                        <span class="material-symbols-outlined text-4xl text-primary">psychology</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">2. AI Analysis</h3>
+                    <p class="text-sm text-txt-muted px-4">ElevenLabs transcribes with speaker detection. Gemini 2.5 extracts context, tasks, and dates.</p>
+                </div>
+
+                <div class="relative z-10 flex flex-col items-center text-center group">
+                    <div class="w-24 h-24 rounded-2xl bg-surface border border-white/10 flex items-center justify-center mb-6 shadow-lg shadow-black group-hover:border-primary/50 transition-colors duration-300">
+                        <span class="material-symbols-outlined text-4xl text-primary">rocket_launch</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">3. Auto-Execution</h3>
+                    <p class="text-sm text-txt-muted px-4">Approve tasks to sync with Google Keep, Calendar events, and draft Gmail follow-ups.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="max-w-7xl mx-auto px-6 py-20">
+            <h2 class="text-3xl md:text-4xl font-display font-bold text-white mb-10">Built for <span class="text-accent">Productivity</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-6 h-auto md:h-[600px]">
+                
+                <div class="md:col-span-2 md:row-span-2 rounded-2xl bg-surface border border-white/5 p-8 relative overflow-hidden group hover:border-primary/30 transition-all duration-500">
+                    <div class="absolute inset-0 bg-card-gradient opacity-50"></div>
+                    <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-primary/20 blur-[80px] rounded-full group-hover:bg-primary/30 transition-all"></div>
+                    
+                    <div class="relative z-10 h-full flex flex-col">
+                        <div class="p-3 bg-white/5 w-fit rounded-lg mb-4 text-primary">
+                            <span class="material-symbols-outlined text-3xl">record_voice_over</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-2">Context-Aware Intelligence</h3>
+                        <p class="text-txt-muted mb-6">It knows the difference between you talking to your team vs. you talking to an audience. Voldio intelligently filters out "Reel scripts" from actual "Action items" so your To-Do list stays clean.</p>
+                        
+                        <div class="mt-auto bg-[#050505] rounded-lg p-4 border border-white/10 font-mono text-xs text-gray-400">
+                            <p class="mb-2"><span class="text-purple-400">Speaker A (You):</span> "Make sure we post that reel tomorrow."</p>
+                            <p class="mb-2 border-l-2 border-green-500 pl-2 text-green-400">-> Action: Add to Calendar "Post Reel" @ Tomorrow</p>
+                            <div class="h-px bg-white/10 my-2"></div>
+                            <p class="mb-2"><span class="text-purple-400">Speaker A (Script):</span> "Hey guys, welcome back to another video..."</p>
+                            <p class="pl-2 text-gray-600">-> Ignored (Context: Creative Script)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-surface border border-white/5 p-6 relative overflow-hidden hover:border-accent/30 transition-all">
+                    <div class="relative z-10">
+                        <span class="material-symbols-outlined text-3xl text-accent mb-3">cloud_done</span>
+                        <h3 class="text-xl font-bold text-white">Cloud Native</h3>
+                        <p class="text-sm text-txt-muted mt-2">Your storage is safe. Powered by Neon Tech (Postgres) and Cloudinary. No local disk clutter.</p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-surface border border-white/5 p-6 relative overflow-hidden hover:border-pink-500/30 transition-all">
+                    <div class="relative z-10">
+                        <span class="material-symbols-outlined text-3xl text-pink-500 mb-3">download</span>
+                        <h3 class="text-xl font-bold text-white">Instant Reports</h3>
+                        <p class="text-sm text-txt-muted mt-2">Need to update a client? Download full summaries, task lists, and transcripts as CSV/Excel in one click.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="integrations" class="py-20 bg-surface/30 border-y border-white/5">
+            <div class="max-w-7xl mx-auto px-6 text-center">
+                <p class="text-primary font-bold tracking-widest text-sm uppercase mb-8">Seamlessly Integrated With</p>
+                <div class="flex flex-wrap justify-center gap-10 md:gap-20 items-center opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+                    <div class="flex items-center gap-2">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Google_Calendar_icon_%282020%29.svg" alt="Calendar" class="w-10 h-10">
+                        <span class="font-bold text-xl text-white">Calendar</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Google_Keep_icon_%282020%29.svg" alt="Keep" class="w-8 h-10 object-contain">
+                        <span class="font-bold text-xl text-white">Keep</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail" class="w-10 h-10">
+                        <span class="font-bold text-xl text-white">Gmail</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-4xl mx-auto px-6 py-24 text-center">
+            <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-6">Stop managing notes.<br>Start managing <span class="text-primary">outcomes</span>.</h2>
+            <p class="text-txt-muted text-lg mb-10">Join professionals and creatives using Voldio as their automated second brain.</p>
+            
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-10 text-lg font-bold text-black transition-all hover:bg-gray-200 hover:scale-105">
+                Go to Dashboard
+            </a>
+            {% else %}
+            <a href="{% provider_login_url 'google' %}" class="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-primary px-10 text-lg font-bold text-white shadow-[0_0_40px_rgba(124,58,237,0.4)] transition-all hover:bg-violet-500 hover:scale-105">
+                Get Started for Free
+            </a>
+            {% endif %}
+            
+            <p class="mt-6 text-sm text-txt-dim">No credit card required for trial • Secure Google Login</p>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-white/10 bg-[#02000d] py-12">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white text-xs font-bold">V</div>
+                <span class="text-white font-bold">Voldio AI</span>
+            </div>
+            
+            <p class="text-txt-dim text-sm">© 2024 Voldio AI. Built with Django & Neon.</p>
+            
+            <div class="flex gap-6 text-sm text-txt-muted">
+                <a href="https://voldio-ai.onrender.com/privacy-policy/" class="hover:text-white">Privacy</a>
+                <a href="https://voldio-ai.onrender.com/terms/" class="hover:text-white">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

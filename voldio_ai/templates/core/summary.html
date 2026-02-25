@@ -1,0 +1,46 @@
+{% extends 'core/analysis_base.html' %}
+
+{% block content %}
+<div class="glass-panel rounded-2xl p-6 min-h-[600px] flex flex-col">
+    <div class="flex items-center gap-3 mb-6 pb-4 border-b border-white/5">
+        <div class="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-2xl">notes</span>
+        </div>
+        <h2 class="text-2xl font-display font-bold text-white">Analysis & Notes</h2>
+    </div>
+
+    <div class="space-y-6">
+        <div class="p-6 rounded-xl bg-surface border border-white/5 relative overflow-hidden group hover:border-primary/30 transition-colors">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+            
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-accent">auto_awesome</span> Overall Summary
+            </h3>
+            
+            {% if summary %}
+                <p class="text-txt-muted leading-relaxed whitespace-pre-line">{{ summary.text }}</p>
+            {% else %}
+                <p class="text-txt-dim italic">Generating summary...</p>
+            {% endif %}
+        </div>
+
+        <div class="p-6 rounded-xl bg-surface border border-white/5">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">tips_and_updates</span> Key Insights
+            </h3>
+            {% if important_points %}
+                <ul class="space-y-3">
+                {% for point in important_points %}
+                    <li class="flex items-start gap-3 text-txt-muted">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+                        <span>{{ point.text }}</span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-txt-dim italic">No key points found yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

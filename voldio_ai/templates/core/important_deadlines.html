@@ -1,0 +1,89 @@
+{% extends 'core/analysis_base.html' %}
+
+{% block content %}
+<div class="glass-panel rounded-2xl p-6 min-h-[600px]">
+    <div class="flex items-center gap-3 mb-8 pb-4 border-b border-white/5">
+        <div class="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-2xl">event_upcoming</span>
+        </div>
+        <h2 class="text-2xl font-display font-bold text-white">Deadlines & Events</h2>
+    </div>
+
+    {% if not has_google_token %}
+    <div class="mb-6 p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-yellow-200 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined">warning</span>
+            <span class="text-sm font-medium">Connect Google Calendar to sync these events.</span>
+        </div>
+        <a href="/accounts/google/login/?process=login" class="px-4 py-2 rounded-lg bg-yellow-500 text-black font-bold text-sm hover:opacity-90">Connect</a>
+    </div>
+    {% endif %}
+
+    <div class="space-y-4">
+        {% for point in important_points %}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-surface border border-white/5 transition-all hover:border-primary/30">
+            <div>
+                <h3 class="text-white font-medium text-lg">{{ point.text }}</h3>
+                <p class="text-sm mt-1 {{ point.is_added_to_calendar|yesno:'text-green-400,text-txt-dim' }}">
+                    <span class="inline-block w-2 h-2 rounded-full {{ point.is_added_to_calendar|yesno:'bg-green-400,bg-txt-dim' }} mr-1"></span>
+                    {{ point.is_added_to_calendar|yesno:'Synced to Calendar,Pending Sync' }}
+                </p>
+            </div>
+            
+            <button type="button" 
+                    class="add-to-calendar-btn shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all
+                    {% if point.is_added_to_calendar %}
+                        bg-white/5 text-txt-dim cursor-not-allowed
+                    {% else %}
+                        bg-primary text-white hover:bg-violet-600 shadow-lg shadow-primary/20
+                    {% endif %}"
+                    data-point-id="{{ point.id }}"
+                    {% if point.is_added_to_calendar %}disabled{% endif %}>
+                <span class="material-symbols-outlined text-lg">
+                    {{ point.is_added_to_calendar|yesno:'check,calendar_add_on' }}
+                </span>
+                <span>{{ point.is_added_to_calendar|yesno:'Added,Add to Calendar' }}</span>
+            </button>
+        </div>
+        {% empty %}
+        <p class="text-txt-dim italic">No dates detected.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // JS Logic remains similar, just classes updated in DOM manipulation
+    document.addEventListener('DOMContentLoaded', () => {
+        const hasGoogleToken = "{{ has_google_token|yesno:'true,false' }}" === "true";
+        const getCookie = (name) => { let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)'); return v ? v[2] : null; };
+        
+        document.querySelectorAll('.add-to-calendar-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!hasGoogleToken) return window.location.href = '/accounts/google/login/?process=login';
+                if (btn.disabled) return;
+                
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Adding...';
+                
+                fetch(`/add-to-calendar/${btn.dataset.pointId}/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: '{}'
+                })
+                .then(r => r.json().then(data => ({status: r.status, body: data})))
+                .then(({status, body}) => {
+                    if (status === 200 && body.status === 'success') {
+                        btn.innerHTML = '<span class="material-symbols-outlined">check</span> Added';
+                        btn.className = "shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold bg-white/5 text-txt-dim cursor-not-allowed";
+                        btn.disabled = true;
+                        btn.closest('div').querySelector('p').innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-green-400 mr-1"></span> Synced to Calendar';
+                        btn.closest('div').querySelector('p').classList.replace('text-txt-dim', 'text-green-400');
+                    } else {
+                        alert("Error: " + body.message);
+                        btn.innerHTML = '<span class="material-symbols-outlined">calendar_add_on</span> Add to Calendar';
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

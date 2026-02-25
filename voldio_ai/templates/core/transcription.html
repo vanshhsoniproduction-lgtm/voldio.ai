@@ -1,0 +1,31 @@
+{% extends 'core/analysis_base.html' %}
+
+{% block content %}
+<div class="glass-panel rounded-2xl p-6 min-h-[600px] flex flex-col h-[calc(100vh-140px)]">
+    <div class="flex items-center gap-3 mb-4 pb-4 border-b border-white/5 shrink-0">
+        <div class="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-2xl">transcribe</span>
+        </div>
+        <h2 class="text-2xl font-display font-bold text-white">Transcription</h2>
+    </div>
+
+    <div class="flex-1 overflow-y-auto pr-2 space-y-4 custom-scrollbar">
+        {% for segment in transcripts %}
+        <div class="flex flex-col gap-1 group">
+            <div class="flex items-center gap-3 pl-1">
+                <span class="text-xs font-bold text-primary uppercase tracking-wider">{{ segment.speaker|default:'Speaker' }}</span>
+                <span class="text-xs font-mono text-txt-dim">{{ segment.start_time }}</span>
+            </div>
+            <div class="p-4 rounded-2xl rounded-tl-none bg-surface border border-white/5 text-txt-main leading-relaxed hover:bg-surface_hover transition-colors">
+                {{ segment.text }}
+            </div>
+        </div>
+        {% empty %}
+        <div class="flex flex-col items-center justify-center h-full text-txt-dim">
+            <span class="material-symbols-outlined text-4xl mb-2 opacity-50">graphic_eq</span>
+            <p>Transcription in progress...</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
